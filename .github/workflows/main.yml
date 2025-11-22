@@ -3,35 +3,18 @@
 name: CI
 
 # Controls when the workflow will run
-on:
-  # Triggers the workflow on push or pull request events but only for the master branch
-  push:
-    branches: [ master ]
-  pull_request:
-    branches: [ master ]
-
-  # Allows you to run this workflow manually from the Actions tab
-  workflow_dispatch:
+on: push
 
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   # This workflow contains a single job called "build"
   build:
     # The type of runner that the job will run on
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        compiler: [
-          {
-            cc: gcc,
-            cxx: g++
-          },
-          {
-            cc: clang,
-            cxx: clang++
-          }
-        ]
+        compiler: [{cc: gcc, cxx: g++}, {cc: clang, cxx: clang++}]
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -53,7 +36,8 @@ jobs:
         run: cmake . && make
 
       - name: IRC notifications
-        if: github.repository_owner == 'flareteam' && steps.build.outcome != 'success'
+        if: github.repository_owner == 'flareteam' && steps.build.outcome != 
+          'success'
         continue-on-error: true
         uses: rectalogic/notify-irc@v2
         with:
@@ -61,14 +45,16 @@ jobs:
           port: 6697
           channel: '#flarerpg'
           nickname: 'flareteam-github'
-          message: "${{ github.repository }} (${{ github.sha }}): ${{ matrix.compiler.cxx }} build failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          message: "${{ github.repository }} (${{ github.sha }}): ${{ matrix.compiler.cxx
+            }} build failed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{
+            github.run_id }}"
 
       - name: Check Status
         if: steps.build.outcome != 'success'
         run: exit 1
 
   cppcheck:
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - uses: actions/checkout@v4.2.2
 
@@ -83,7 +69,7 @@ jobs:
 
   irc_notification:
     needs: build
-    runs-on: ubuntu-22.04
+    runs-on: puzl-ubuntu-22.04
     steps:
       - name: IRC notifications
         if: github.repository_owner == 'flareteam'
@@ -94,4 +80,6 @@ jobs:
           port: 6697
           channel: '#flarerpg'
           nickname: 'flareteam-github'
-          message: "${{ github.repository }} (${{ github.sha }}): Build passed. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          message: "${{ github.repository }} (${{ github.sha }}): Build passed. ${{
+            github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id
+            }}"
